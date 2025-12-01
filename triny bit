@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!-- ⭐ SEO SEARCH TAGS ⭐ -->
+<title>Triny Bit Test – Fan Made Platformer</title>
+<meta name="description" content="Triny Bit Test – Fan Made. A retro pixel-style browser platformer game you can play online for free.">
+<meta name="keywords" content="triny bit test, triny, bit test game, fan made game, fan-made, pixel game, platformer, online game">
+<meta name="author" content="YOUR NAME">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ⭐ STYLE ⭐ -->
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #222;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+
+    #gameCanvas {
+        background: #333;
+        display: block;
+        margin: 0 auto;
+        border: 4px solid #00ffcc;
+    }
+
+    #title {
+        position: absolute;
+        top: 10px;
+        width: 100%;
+        text-align: center;
+        font-size: 26px;
+        font-weight: bold;
+        color: #00ffcc;
+        text-shadow: 0px 0px 10px #00ffee;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+
+<div id="title">Triny Bit Test – Fan Made</div>
+<canvas id="gameCanvas" width="900" height="500"></canvas>
+
+<script>
+// ------------------------------
+// BASIC PLATFORMER ENGINE
+// ------------------------------
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// PLAYER
+let player = {
+    x: 50,
+    y: 350,
+    width: 30,
+    height: 40,
+    color: "#00ffcc",
+    velX: 0,
+    velY: 0,
+    speed: 3,
+    jumping: false,
+    grounded: false
+};
+
+// PLATFORMS
+let platforms = [
+    {x: 0, y: 480, width: 900, height: 20},
+    {x: 100, y: 380, width: 150, height: 20},
+    {x: 300, y: 300, width: 200, height: 20},
+    {x: 600, y: 250, width: 150, height: 20}
+];
+
+// FLAG (goal)
+let flag = {x: 780, y: 200, width: 30, height: 50};
+
+// PHYSICS
+let gravity = 0.4;
+let friction = 0.8;
+
+// GAME LOOP
+function update() {
+    // Horizontal movement
+    if (keys["ArrowRight"]) player.velX = player.speed;
+    else if (keys["ArrowLeft"]) player.velX = -player.speed;
+    else player.velX *= friction;
+
+    // Jump
+    if (keys[" "] && !player.jumping) {
+        player.velY = -10;
+        player.jumping = true;
+    }
+
+    // Apply gravity
+    player.velY += gravity;
+
+    // Position update
+    player.x += player.velX;
+    player.y += player.velY;
+
+    // Collision detection
+    player.grounded = false;
+    for (let p of platforms) {
+        if (checkCollision(player, p)) {
+            player.y = p.y - player.height;
+            player.velY = 0;
+            player.jumping = false;
+            player.grounded = true;
+        }
+    }
+
+    // WIN CHECK
+    if (checkCollision(player, flag)) {
+        alert("🎉 YOU WIN! Triny Bit Test Completed!");
+        player.x = 50;
+        player.y = 350;
+    }
+
+    draw();
+    requestAnimationFrame(update);
+}
+
+function checkCollision(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
+
+// DRAW EVERYTHING
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw player
+    ctx.fillStyle = player.color;
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    // Draw platforms
+    ctx.fillStyle = "#888";
+    for (let p of platforms) {
+        ctx.fillRect(p.x, p.y, p.width, p.height);
+    }
+
+    // Draw flag
+    ctx.fillStyle = "#ff0055";
+    ctx.fillRect(flag.x, flag.y, flag.width, flag.height);
+}
+
+// START GAME
+update();
+</script>
+
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
